@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <acme_pet_profile>
+            <recommendations>
+                <enabled>0</enabled>
+                <base_url/>
+                <api_key backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </recommendations>
+        </acme_pet_profile>
+    </default>
+</config>

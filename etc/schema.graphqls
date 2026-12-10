@@ -23,6 +23,11 @@ type AcmePet @doc(description: "A customer's pet.") {
     birth_date: String @doc(description: "Birth date as YYYY-MM-DD.")
     weight_kg: Float @doc(description: "Weight in kilograms.")
     health_notes: String @doc(description: "Allergies, medications and other notes from the owner.")
+    recommended_products: [ProductInterface] @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\RecommendedProducts") @doc(description: "Products recommended for this pet's species, breed and age.")
+}
+
+interface ProductInterface {
+    recommended_for_my_pet: Boolean @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\RecommendedForMyPet") @doc(description: "Whether the product is recommended for one of the logged-in customer's pets. Always false for guests.")
 }
 
 type AcmePetBreed @doc(description: "A pet breed.") {
