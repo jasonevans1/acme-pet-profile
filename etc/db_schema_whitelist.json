@@ -1,0 +1,29 @@
+{
+    "acme_pet_breed": {
+        "column": {
+            "breed_id": true,
+            "code": true,
+            "species": true,
+            "default_label": true
+        },
+        "index": {
+            "ACME_PET_BREED_SPECIES": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "ACME_PET_BREED_CODE": true
+        }
+    },
+    "acme_pet_breed_label": {
+        "column": {
+            "breed_id": true,
+            "store_id": true,
+            "label": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "ACME_PET_BREED_LABEL_BREED_ID_ACME_PET_BREED_BREED_ID": true,
+            "ACME_PET_BREED_LABEL_STORE_ID_STORE_STORE_ID": true
+        }
+    }
+}

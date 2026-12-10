@@ -1,0 +1,20 @@
+{
+    "name": "acme/module-pet-profile",
+    "description": "Pet profiles for Acme Pet Supply customers, exposed to the mobile app through GraphQL.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "version": "1.0.0",
+    "require": {
+        "php": "~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "magento/framework": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Acme\\PetProfile\\": ""
+        }
+    }
+}
