@@ -1,0 +1,59 @@
+# Copyright Acme Pet Supply. All rights reserved.
+
+type Query {
+    petBreeds(
+        species: AcmePetSpecies! @doc(description: "Return breeds for this species.")
+    ): [AcmePetBreed] @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\PetBreeds") @doc(description: "Breed list for the pet profile pickers, with labels for the current store.") @cache(cacheIdentity: "Acme\\PetProfile\\Model\\Resolver\\Identity\\PetBreeds")
+}
+
+type Mutation {
+    createPet(input: CreatePetInput! @doc(description: "The new pet.")): AcmePetOutput @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\CreatePet") @doc(description: "Add a pet to the logged-in customer's account.")
+    updatePet(input: UpdatePetInput! @doc(description: "The pet to update and the new values.")): AcmePetOutput @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\UpdatePet") @doc(description: "Update one of the logged-in customer's pets.")
+}
+
+type Customer {
+    pets: [AcmePet] @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\CustomerPets") @doc(description: "The customer's pets.")
+}
+
+type AcmePet @doc(description: "A customer's pet.") {
+    uid: ID! @doc(description: "The unique ID of the pet.")
+    name: String @doc(description: "The pet's name.")
+    species: AcmePetSpecies @doc(description: "Dog or cat.")
+    breed: AcmePetBreed @resolver(class: "Acme\\PetProfile\\Model\\Resolver\\PetBreed") @doc(description: "The pet's breed, if known.")
+    birth_date: String @doc(description: "Birth date as YYYY-MM-DD.")
+    weight_kg: Float @doc(description: "Weight in kilograms.")
+    health_notes: String @doc(description: "Allergies, medications and other notes from the owner.")
+}
+
+type AcmePetBreed @doc(description: "A pet breed.") {
+    code: String @doc(description: "The breed code, for example labrador_retriever.")
+    label: String @doc(description: "The breed name in the current store's language.")
+    species: AcmePetSpecies @doc(description: "Dog or cat.")
+}
+
+type AcmePetOutput @doc(description: "The result of a pet mutation.") {
+    pet: AcmePet @doc(description: "The pet after the change.")
+}
+
+input CreatePetInput @doc(description: "Values for a new pet.") {
+    name: String! @doc(description: "The pet's name.")
+    species: AcmePetSpecies! @doc(description: "Dog or cat.")
+    breed_code: String @doc(description: "A breed code from petBreeds.")
+    birth_date: String @doc(description: "Birth date as YYYY-MM-DD.")
+    weight_kg: Float @doc(description: "Weight in kilograms.")
+    health_notes: String @doc(description: "Allergies, medications and other notes.")
+}
+
+input UpdatePetInput @doc(description: "Values to change on a pet. Fields that are left out are not changed.") {
+    uid: ID! @doc(description: "The unique ID of the pet.")
+    name: String @doc(description: "The pet's name.")
+    breed_code: String @doc(description: "A breed code from petBreeds.")
+    birth_date: String @doc(description: "Birth date as YYYY-MM-DD.")
+    weight_kg: Float @doc(description: "Weight in kilograms.")
+    health_notes: String @doc(description: "Allergies, medications and other notes.")
+}
+
+enum AcmePetSpecies @doc(description: "Supported species.") {
+    DOG
+    CAT
+}

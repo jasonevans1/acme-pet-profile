@@ -8,7 +8,10 @@
         "php": "~8.2.0||~8.3.0||~8.4.0||~8.5.0",
         "magento/framework": "*",
         "magento/module-store": "*",
-        "magento/module-customer": "*"
+        "magento/module-customer": "*",
+        "magento/module-graph-ql": "*",
+        "magento/module-customer-graph-ql": "*",
+        "magento/module-store-graph-ql": "*"
     },
     "autoload": {
         "files": [
