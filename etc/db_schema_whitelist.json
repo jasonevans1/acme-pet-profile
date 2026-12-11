@@ -25,5 +25,26 @@
             "ACME_PET_BREED_LABEL_BREED_ID_ACME_PET_BREED_BREED_ID": true,
             "ACME_PET_BREED_LABEL_STORE_ID_STORE_STORE_ID": true
         }
+    },
+    "acme_pet_profile": {
+        "column": {
+            "pet_id": true,
+            "uid": true,
+            "customer_id": true,
+            "name": true,
+            "species": true,
+            "breed_id": true,
+            "birth_date": true,
+            "weight_kg": true,
+            "health_notes": true,
+            "last_accessed_at": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "ACME_PET_PROFILE_CUSTOMER_ID_CUSTOMER_ENTITY_ENTITY_ID": true,
+            "ACME_PET_PROFILE_BREED_ID_ACME_PET_BREED_BREED_ID": true
+        }
     }
 }
