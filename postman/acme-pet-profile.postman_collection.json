@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "Acme Pet Profile - GraphQL",
+    "description": "Pet profile API for the mobile app. Set baseUrl, customerEmail and customerPassword in the collection variables, then run the requests in order.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://acme.test" },
+    { "key": "customerEmail", "value": "alice.pettest@example.com" },
+    { "key": "customerPassword", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "petUid", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Generate customer token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('token returned', () => pm.expect(pm.response.json().data.generateCustomerToken.token).to.be.a('string'));",
+              "pm.collectionVariables.set('customerToken', pm.response.json().data.generateCustomerToken.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation Token($email: String!, $password: String!) {\n  generateCustomerToken(email: $email, password: $password) {\n    token\n  }\n}",
+            "variables": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}"
+          }
+        },
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] }
+      }
+    },
+    {
+      "name": "2. Breeds for dogs (GET, cacheable)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('breeds returned', () => pm.expect(pm.response.json().data.petBreeds).to.not.be.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Store", "value": "default" }],
+        "url": {
+          "raw": "{{baseUrl}}/graphql?query={ petBreeds(species: DOG) { code label species } }",
+          "host": ["{{baseUrl}}"],
+          "path": ["graphql"],
+          "query": [{ "key": "query", "value": "{ petBreeds(species: DOG) { code label species } }" }]
+        }
+      }
+    },
+    {
+      "name": "3. Create pet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const pet = pm.response.json().data.createPet.pet;",
+              "pm.test('pet created', () => pm.expect(pet.uid).to.be.a('string'));",
+              "pm.collectionVariables.set('petUid', pet.uid);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation CreatePet($input: CreatePetInput!) {\n  createPet(input: $input) {\n    pet {\n      uid\n      name\n      species\n      breed { code label }\n      birth_date\n      weight_kg\n    }\n  }\n}",
+            "variables": "{\n  \"input\": {\n    \"name\": \"Biscuit\",\n    \"species\": \"DOG\",\n    \"breed_code\": \"beagle\",\n    \"birth_date\": \"2022-04-01\",\n    \"weight_kg\": 11.5,\n    \"health_notes\": \"Chicken allergy\"\n  }\n}"
+          }
+        },
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] }
+      }
+    },
+    {
+      "name": "4. My pets with recommendations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('pets returned', () => pm.expect(pm.response.json().data.customer.pets).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "{\n  customer {\n    pets {\n      uid\n      name\n      species\n      breed { label }\n      birth_date\n      weight_kg\n      health_notes\n      recommended_products {\n        sku\n        name\n        price_range { minimum_price { final_price { value currency } } }\n      }\n    }\n  }\n}",
+            "variables": ""
+          }
+        },
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] }
+      }
+    },
+    {
+      "name": "5. Update pet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('weight updated', () => pm.expect(pm.response.json().data.updatePet.pet.weight_kg).to.eql(12.1));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+        ],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation UpdatePet($input: UpdatePetInput!) {\n  updatePet(input: $input) {\n    pet {\n      uid\n      name\n      weight_kg\n    }\n  }\n}",
+            "variables": "{\n  \"input\": {\n    \"uid\": \"{{petUid}}\",\n    \"weight_kg\": 12.1\n  }\n}"
+          }
+        },
+        "url": { "raw": "{{baseUrl}}/graphql", "host": ["{{baseUrl}}"], "path": ["graphql"] }
+      }
+    },
+    {
+      "name": "6. Products with recommended flag (GET, cacheable)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/graphql?query={ products(search: \"food\", pageSize: 24) { items { sku name recommended_for_my_pet } } }",
+          "host": ["{{baseUrl}}"],
+          "path": ["graphql"],
+          "query": [{ "key": "query", "value": "{ products(search: \"food\", pageSize: 24) { items { sku name recommended_for_my_pet } } }" }]
+        }
+      }
+    }
+  ]
+}
