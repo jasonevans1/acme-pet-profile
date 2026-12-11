@@ -8,6 +8,8 @@
             <module name="Magento_GraphQl"/>
             <module name="Magento_CustomerGraphQl"/>
             <module name="Magento_StoreGraphQl"/>
+            <module name="Magento_Catalog"/>
+            <module name="Magento_CatalogGraphQl"/>
         </sequence>
     </module>
 </config>

@@ -11,7 +11,10 @@
         "magento/module-customer": "*",
         "magento/module-graph-ql": "*",
         "magento/module-customer-graph-ql": "*",
-        "magento/module-store-graph-ql": "*"
+        "magento/module-store-graph-ql": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-graph-ql": "*",
+        "guzzlehttp/guzzle": "^7.0"
     },
     "autoload": {
         "files": [
